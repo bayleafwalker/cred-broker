@@ -114,7 +114,14 @@ class _JSONHandler(BaseHTTPRequestHandler):
 
 class PublicHandler(_JSONHandler):
     def do_GET(self) -> None:
-        document = self.server.service.public_document(self.path)
+        try:
+            document = self.server.service.public_document(self.path)
+        # Issuer material may be intentionally unavailable while its external
+        # signer is sealed or uncommissioned. Keep that failure generic and do
+        # not emit provider or signer details through the public boundary.
+        except Exception:  # noqa: BLE001
+            self._send(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "issuer-unavailable"})
+            return
         if document is None:
             self._send(HTTPStatus.NOT_FOUND, {"error": "not-found"})
             return
