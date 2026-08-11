@@ -8,6 +8,7 @@
       "key_id": "active-v1",
       "signer": "openbao-transit",
       "openbao_url": "https://openbao.example.com",
+      "openbao_ca_path": "/run/cred-broker/openbao-ca.crt",
       "openbao_kubernetes_role": "cred-broker",
       "openbao_key_name": "cred-broker-forgejo",
       "username": "broker-user",

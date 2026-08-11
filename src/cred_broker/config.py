@@ -66,6 +66,11 @@ def _signer(item: dict[str, object]) -> JWTSigner:
             ),
             auth_mount=str(item.get("openbao_auth_mount", "kubernetes")),
             transit_mount=str(item.get("openbao_transit_mount", "transit")),
+            ca_file=(
+                str(item["openbao_ca_path"])
+                if item.get("openbao_ca_path") is not None
+                else None
+            ),
         )
     raise ValueError(f"unknown signer: {signer_type}")
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import json
+import ssl
 import uuid
 from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
@@ -151,6 +152,9 @@ class RS256Signer:
 
 
 class OpenBaoHTTPTransport:
+    def __init__(self, *, ca_file: str | None = None) -> None:
+        self.context = ssl.create_default_context(cafile=ca_file)
+
     def request_json(
         self,
         *,
@@ -165,7 +169,9 @@ class OpenBaoHTTPTransport:
         request = urllib_request.Request(
             url, data=body, headers=dict(headers), method=method
         )
-        with urllib_request.urlopen(request, timeout=10) as response:
+        with urllib_request.urlopen(
+            request, timeout=10, context=self.context
+        ) as response:
             result = json.load(response)
         if not isinstance(result, dict):
             raise TypeError("OpenBao returned a non-object response")
@@ -191,6 +197,7 @@ class OpenBaoTransitSigner:
         service_account_token_path: str = "/var/run/secrets/kubernetes.io/serviceaccount/token",
         auth_mount: str = "kubernetes",
         transit_mount: str = "transit",
+        ca_file: str | None = None,
         transport: OpenBaoHTTPTransport | None = None,
     ) -> None:
         if not issuer.startswith("https://"):
@@ -205,7 +212,7 @@ class OpenBaoTransitSigner:
         self.service_account_token_path = service_account_token_path
         self.auth_mount = auth_mount.strip("/")
         self.transit_mount = transit_mount.strip("/")
-        self.transport = transport or OpenBaoHTTPTransport()
+        self.transport = transport or OpenBaoHTTPTransport(ca_file=ca_file)
 
     def _client_token(self) -> str:
         service_account_token = Path(self.service_account_token_path).read_text(
