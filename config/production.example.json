@@ -6,7 +6,10 @@
       "major_version": 16,
       "issuer": "https://broker.example.com/issuer",
       "key_id": "active-v1",
-      "private_key_path": "/run/cred-broker/forgejo-signing-key.pem",
+      "signer": "openbao-transit",
+      "openbao_url": "https://openbao.example.com",
+      "openbao_kubernetes_role": "cred-broker",
+      "openbao_key_name": "cred-broker-forgejo",
       "username": "broker-user",
       "audiences": {
         "repo.read": "REPLACE_WITH_PROVIDER_GENERATED_AUDIENCE"

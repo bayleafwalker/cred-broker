@@ -13,7 +13,7 @@ from typing import Any
 from .api import DecisionAPI, InvalidCapabilityRequest, InvalidCredentialRequest
 from .config import broker_from_json
 from .sessions import SessionStore
-from .signing import RS256Signer
+from .signing import JWTSigner
 from .transport import TransportAuthenticationError, TransportAuthenticator
 
 MAX_REQUEST_BYTES = 64 * 1024
@@ -25,7 +25,7 @@ class BrokerService:
         *,
         api: DecisionAPI,
         authenticator: TransportAuthenticator,
-        issuer_signer: RS256Signer,
+        issuer_signer: JWTSigner,
     ) -> None:
         self.api = api
         self.authenticator = authenticator
@@ -174,11 +174,11 @@ class BrokerAPIHandler(_JSONHandler):
         self._send(HTTPStatus.OK, response)
 
 
-def _issuer_signer(broker) -> RS256Signer:
+def _issuer_signer(broker) -> JWTSigner:
     signers = {
         id(adapter.signer): adapter.signer
         for adapter in broker.adapters.values()
-        if isinstance(getattr(adapter, "signer", None), RS256Signer)
+        if getattr(adapter, "signer", None) is not None
     }
     if len(signers) != 1:
         raise ValueError("server requires exactly one configured issuer signer")

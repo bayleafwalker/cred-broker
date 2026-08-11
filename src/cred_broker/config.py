@@ -16,7 +16,7 @@ from .models import Capability, Delivery, RepositoryRecord
 from .policy import CapabilityBinding, CapabilityRule, HostPolicy, PolicyEvaluator
 from .receipts import ReceiptStore
 from .registry import RepositoryRegistry
-from .signing import RS256Signer
+from .signing import JWTSigner, OpenBaoTransitSigner, RS256Signer
 
 
 def _private_key(path_value: object) -> bytes:
@@ -33,16 +33,41 @@ def _private_key(path_value: object) -> bytes:
     return path.read_bytes()
 
 
-def _signer(item: dict[str, object]) -> RS256Signer:
+def _signer(item: dict[str, object]) -> JWTSigner:
     issuer = item.get("issuer")
     key_id = item.get("key_id")
     if not isinstance(issuer, str) or not isinstance(key_id, str):
         raise TypeError("issuer and key_id are required")
-    return RS256Signer(
-        issuer=issuer,
-        key_id=key_id,
-        private_key_pem=_private_key(item.get("private_key_path")),
-    )
+    signer_type = item.get("signer", "restricted-file")
+    if signer_type == "restricted-file":
+        return RS256Signer(
+            issuer=issuer,
+            key_id=key_id,
+            private_key_pem=_private_key(item.get("private_key_path")),
+        )
+    if signer_type == "openbao-transit":
+        required = {
+            name: item.get(name)
+            for name in ("openbao_url", "openbao_kubernetes_role", "openbao_key_name")
+        }
+        if not all(isinstance(value, str) and value for value in required.values()):
+            raise ValueError("OpenBao signer configuration is incomplete")
+        return OpenBaoTransitSigner(
+            issuer=issuer,
+            key_id=key_id,
+            base_url=required["openbao_url"],  # type: ignore[arg-type]
+            kubernetes_role=required["openbao_kubernetes_role"],  # type: ignore[arg-type]
+            key_name=required["openbao_key_name"],  # type: ignore[arg-type]
+            service_account_token_path=str(
+                item.get(
+                    "openbao_service_account_token_path",
+                    "/var/run/secrets/kubernetes.io/serviceaccount/token",
+                )
+            ),
+            auth_mount=str(item.get("openbao_auth_mount", "kubernetes")),
+            transit_mount=str(item.get("openbao_transit_mount", "transit")),
+        )
+    raise ValueError(f"unknown signer: {signer_type}")
 
 
 def broker_from_json(path: str | Path) -> CredentialBroker:

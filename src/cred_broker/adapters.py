@@ -14,7 +14,7 @@ from .models import (
     ProviderAuthority,
     RepositoryRecord,
 )
-from .signing import RS256Signer
+from .signing import JWTSigner
 
 
 class ProviderAdapter(Protocol):
@@ -144,7 +144,7 @@ class GitHubAppAdapter(GitHubAuthorityAdapter):
         *,
         app_id: str,
         installation_id: str,
-        signer: RS256Signer,
+        signer: JWTSigner,
         transport: JSONTransport | None = None,
         api_url: str = "https://api.github.com",
     ) -> None:
@@ -266,7 +266,7 @@ class ForgejoAuthorizedIntegrationAdapter(ForgejoAuthorityAdapter):
         self,
         *,
         major_version: int,
-        signer: RS256Signer,
+        signer: JWTSigner,
         audiences: Mapping[Capability, str],
         username: str,
     ) -> None:
