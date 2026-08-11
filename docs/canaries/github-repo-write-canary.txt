@@ -1,0 +1,3 @@
+GitHub repo.write canary.
+Created at 20260811T181854Z.
+This branch is safe to delete after verification.
