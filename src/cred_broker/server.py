@@ -88,9 +88,9 @@ class _JSONHandler(BaseHTTPRequestHandler):
         super().log_message(format, *args)
 
     def _send(self, status: HTTPStatus, payload: Mapping[str, object]) -> None:
-        encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode(
-            "utf-8"
-        )
+        encoded = json.dumps(
+            dict(payload), sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(encoded)))
