@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cred-broker"
+version = "0.1.0"
+description = "Capability-based credential broker core"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = ["PyJWT[crypto]>=2.10,<3"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.3", "pytest-cov>=5"]
+
+[project.scripts]
+credctl = "cred_broker.cli:main"
+cred-broker-server = "cred_broker.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cred_broker"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]

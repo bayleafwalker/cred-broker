@@ -1,0 +1,58 @@
+{
+  "receipt_path": ":memory:",
+  "providers": {
+    "mock": {"adapter": "mock"}
+  },
+  "repositories": [
+    {
+      "repository_id": "repo_cred_broker",
+      "project_id": "prj_cred_broker",
+      "locator": "mock:example/cred-broker",
+      "provider": "mock",
+      "owner": "example",
+      "name": "cred-broker",
+      "remote_urls": ["https://mock.invalid/example/cred-broker.git"],
+      "local_roots": []
+    }
+  ],
+  "policy": {
+    "hosts": [
+      {"host_id": "devbox", "trust_profile": "development-bounded"},
+      {"host_id": "workstation", "trust_profile": "operator-elevated"}
+    ],
+    "bindings": [
+      {
+        "host_id": "devbox",
+        "repository_id": "repo_cred_broker",
+        "capabilities": ["repo.read", "repo.write", "pr.manage"]
+      },
+      {
+        "host_id": "workstation",
+        "repository_id": "repo_cred_broker",
+        "capabilities": ["repo.read", "repo.write", "pr.manage", "repo.admin"]
+      }
+    ],
+    "capabilities": {
+      "repo.read": {
+        "delivery": "vend",
+        "ttl_seconds": 3600,
+        "host_profiles": ["development-bounded", "operator-elevated"]
+      },
+      "repo.write": {
+        "delivery": "vend",
+        "ttl_seconds": 3600,
+        "host_profiles": ["development-bounded", "operator-elevated"]
+      },
+      "pr.manage": {
+        "delivery": "vend",
+        "ttl_seconds": 1800,
+        "host_profiles": ["development-bounded", "operator-elevated"]
+      },
+      "repo.admin": {
+        "delivery": "proxy",
+        "host_profiles": ["operator-elevated"],
+        "requires": ["interactive", "step-up"]
+      }
+    }
+  }
+}

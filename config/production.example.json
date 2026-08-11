@@ -1,0 +1,49 @@
+{
+  "receipt_path": "/var/lib/cred-broker/receipts.sqlite",
+  "providers": {
+    "forgejo": {
+      "adapter": "forgejo-authorized-integration",
+      "major_version": 16,
+      "issuer": "https://broker.example.com/issuer",
+      "key_id": "active-v1",
+      "private_key_path": "/run/cred-broker/forgejo-signing-key.pem",
+      "username": "broker-user",
+      "audiences": {
+        "repo.read": "REPLACE_WITH_PROVIDER_GENERATED_AUDIENCE"
+      }
+    }
+  },
+  "repositories": [
+    {
+      "repository_id": "repo_example",
+      "project_id": "project_example",
+      "locator": "forgejo:example/project",
+      "provider": "forgejo",
+      "owner": "example",
+      "name": "project",
+      "remote_urls": ["https://forge.example.com/example/project.git"],
+      "local_roots": []
+    }
+  ],
+  "policy": {
+    "hosts": [
+      {"host_id": "development-host", "trust_profile": "development-bounded", "active": true}
+    ],
+    "bindings": [
+      {
+        "host_id": "development-host",
+        "repository_id": "repo_example",
+        "subjects": ["operator"],
+        "capabilities": ["repo.read"]
+      }
+    ],
+    "capabilities": {
+      "repo.read": {
+        "delivery": "vend",
+        "ttl_seconds": 300,
+        "host_profiles": ["development-bounded"],
+        "allow_authority_gap": true
+      }
+    }
+  }
+}
